@@ -104,7 +104,7 @@ for patch in "$PATCH_DIR"/movies/*; do
 		info "backing up to '$(basename "${output}.backup_$i")'"
 		cp "$output" "${output}.backup_$i"
 	fi
-	patched="${input%.ogv}.patched.ogv"
+	patched="${frames}$(basename "$patch").patched.ogv"
 	info "Re-encoding $(basename "$input")"
 	ffmpeg -framerate "$fps" -start_number 1 -i "$frames/frame_%06d.png" \
 		-i "$input" \

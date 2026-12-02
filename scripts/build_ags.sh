@@ -177,11 +177,16 @@ else
 	agsprite cv "$WORKDIR/ags_v6/acsprset.spr" "$EXTRACT_SPRITE_DIR" &> "$REDIRECT_LOG"
 	info "creating 'sprindex.dat'..."
 	agsprite i "$WORKDIR/ags_v6/acsprset.spr" "$WORKDIR/ags_v6/sprindex.dat" &> "$REDIRECT_LOG"
-	if ! command -v python &> /dev/null; then
+	PYTHON=
+	if command -v python &> /dev/null; then
+		PYTHON=python
+	elif command -v python3 &> /dev/null; then
+		PYTHON=python3
+	else
 		error "cannot convert 'acsprset.spr' to v11 (python not found)"
 	fi
 	info "converting 'acsprset.spr' to v11..."
-	python "$ROOT_DIR/scripts/ags_v11_splice.py" --original "$EXTRACT_AGS_DIR" \
+	"$PYTHON" "$ROOT_DIR/scripts/ags_v11_splice.py" --original "$EXTRACT_AGS_DIR" \
 		--rebuilt "$WORKDIR/ags_v6" --output "$WORKDIR/ags_v11" \
 		--patch-dir "$PATCH_DIR/sprites" &> "$REDIRECT_LOG"
 	cp "$WORKDIR/ags_v11/acsprset.spr" "$AGS_FILE_OUT/"
@@ -230,9 +235,9 @@ if [ "$CLEANUP" == "1" ]; then
 	rm -rf "$EXTRACT_AGS_DIR" "$EXTRACT_AGS_DIR" "$AGS_FILE_OUT" "$ROOT_DIR/acsprset_out"
 fi
 
-if command -v python &> /dev/null; then
+if [ -n "$PYTHON" ]; then
 	info "patching ags language selection"
-	if python "$ROOT_DIR"/scripts/patch_ags.py "$OUTPUT_FILE"; then
+	if "$PYTHON" "$ROOT_DIR"/scripts/patch_ags.py "$OUTPUT_FILE"; then
 		info "patched successfully"
 	else
 		error "could not patch the AGS. It may work though"

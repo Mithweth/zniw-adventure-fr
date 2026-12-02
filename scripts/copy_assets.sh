@@ -5,6 +5,7 @@ set -euo pipefail
 ROOT_DIR=$(cd "$(dirname "$0")" && pwd)/..
 BACKUP=false
 PATCH_DIR="$ROOT_DIR"/patches
+REDIRECT_LOG=/dev/null
 
 trap 'catch $?' EXIT
 
@@ -14,6 +15,7 @@ usage() {
 	echo
 	echo "Options:" >&2
 	echo -e "\t-d\tDebug run" >&2
+	echo -e "\t-v\t\tVerbose" >&2
 	echo -e "\t-b\tBackup" >&2
 	echo -e "\t-P <path>\tPatch directory (default: $PATCH_DIR)" >&2
 	echo -e "\t-h\tThis help" >&2
@@ -47,10 +49,11 @@ catch() {
 	exit "$1"
 }
 
-while getopts 'vdbP:' opt; do
+while getopts 'vhdbP:' opt; do
 	case "$opt" in
 		d)  set -x;;
 		h)	usage;;
+		v)	REDIRECT_LOG=/dev/stdout;;
 		b)	BACKUP=true;;
 		P)	PATCH_DIR="$OPTARG";;
 		*)	error "option $opt not implemented";;
@@ -84,7 +87,7 @@ for cdf in "$PATCH_DIR"/dialog/*.cdf; do
 		cp "$outfile" "${outfile}.backup_$i"
 	fi
 	info "patching '$cdf_file'"
-	cp -f "$cdf" "$outfile"
+	cp -fv "$cdf" "$outfile" >> "$REDIRECT_LOG"
 	updated=$((updated+1))
 done
 
@@ -109,7 +112,7 @@ for tra in "$PATCH_DIR"/translations/*.tra; do
 		cp "$outfile" "${outfile%.tra}.backup_$i.tra"
 	fi
 	info "patching '$tra_file'"
-	cp -f "$tra" "$outfile"
+	cp -fv "$tra" "$outfile" >> "$REDIRECT_LOG"
 	updated=$((updated+1))
 done
 
