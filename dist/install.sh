@@ -40,14 +40,31 @@ for f in "$AGS_FILE" "$DATA_DIR/$AGS_FILE_PREFIX".0*; do
 	cat "$f" >> "$DATA_DIR/original.bin"
 done
 
+info "detecting game version"
+
+SOURCE_CHECKSUM=$(sha256sum "$DATA_DIR/original.bin" | cut -d' ' -f 1)
+
+case "$SOURCE_CHECKSUM" in
+    "2ab04134bc2ce3777df55258bf2d746eaf625a3faf539b29d06cab21d9252152")
+        info "Steam version detected"
+        PATCH_VERSION="steam"
+        ;;
+    "f859633199dad582db3bdb9a9cba222a052ebcc62e7f434c0284b1672ccdc7b9")
+        info "GOG version detected"
+        PATCH_VERSION="gog"
+        ;;
+    *)
+        error "unsupported game version"
+        ;;
+esac
 info "apply patch on AGS binary"
-"$ROOT_DIR"/bin/xdelta3 -d -s "$DATA_DIR/original.bin" "$ROOT_DIR"/patches/CTGAME.xdelta "$DATA_DIR/$AGS_FILE_PREFIX.ags.new"
+"$ROOT_DIR"/bin/xdelta3 -d -s "$DATA_DIR/original.bin" "$ROOT_DIR/patches/CTGAME.$PATCH_VERSION.xdelta" "$DATA_DIR/$AGS_FILE_PREFIX.ags.new"
 
 info "check sha256 sum"
 
 CHECKSUM=$(sha256sum "$DATA_DIR/$AGS_FILE_PREFIX.ags.new" | cut -d' ' -f 1)
 
-if [ "$CHECKSUM" != "$(grep .ags "$ROOT_DIR"/checksums.sha256 | cut -d' ' -f 1)" ]; then
+if [ "$CHECKSUM" != "$(grep $PATCH_VERSION.ags "$ROOT_DIR"/checksums.sha256 | cut -d' ' -f 1)" ]; then
 	error "checksum does not match"
 fi
 
