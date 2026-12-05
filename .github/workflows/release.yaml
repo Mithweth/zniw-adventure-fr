@@ -83,3 +83,54 @@ jobs:
         run: gh release upload ${{ github.event.release.tag_name }} zniw-adventure-fr-linux.run --clobber
         env:
           GITHUB_TOKEN: ${{ github.TOKEN }}
+
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $roots = @("${env:ProgramFiles(x86)}", "${env:ProgramFiles}")
+
+          $iscc = $roots |
+            ForEach-Object {
+              Get-ChildItem -Path $_ -Directory -Filter "Inno Setup*" -ErrorAction SilentlyContinue
+            } |
+            ForEach-Object { Join-Path $_.FullName "ISCC.exe" } |
+            Where-Object { Test-Path $_ } |
+            Select-Object -First 1
+
+          if (-not $iscc) {
+            throw "Inno Setup compiler not found"
+          }
+
+          & $iscc "dist\windows\setup.iss"
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Upload PR artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: zniw-adventure-fr-windows
+          path: dist/windows/build/ZniwAdventure-FR-Setup.exe
+
+      - name: Upload release files
+        if: github.event_name == 'release'
+        shell: pwsh
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" `
+            "dist/windows/build/ZniwAdventure-FR-Setup.exe" `
+            --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
