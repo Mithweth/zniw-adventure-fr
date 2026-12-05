@@ -1,24 +1,23 @@
 
 ---
-name: Docker Release
+name: Release
 
 on:
-  push:
-    tags:
-      - "v*"
-  workflow_dispatch:
+  pull_request:
+  release:
+    types: 
+      - published
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 jobs:
-  release:
+  docker:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -30,17 +29,57 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Set version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" == "pull_request" ]; then
+            VERSION="pr-${{ github.event.pull_request.number }}"
+          else
+            VERSION="${{ github.event.release.tag_name }}"
+            VERSION="${VERSION#v}"
+          fi
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+          echo "BUILD_DATE=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
+
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64
-          push: true
-          tags: ghcr.io/mithweth/zniw-adventure-fr:latest
+          push: ${{ github.event_name == 'release' }}
+          tags: |
+            ghcr.io/mithweth/zniw-adventure-fr:${{ env.VERSION }}
+            ghcr.io/mithweth/zniw-adventure-fr:latest
           labels: |
             org.opencontainers.image.title=zniw-adventure-fr
             org.opencontainers.image.description=French translation patch for Zniw Adventure
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.version=latest
+            org.opencontainers.image.version=${{ env.VERSION }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: install dependencies
+        shell: bash
+        run: |
+          sudo apt update
+          sudo apt install -y makeself
+
+      - name: create patch installer
+        shell: bash
+        run: |
+          mkdir -p build/linux/
+          cp -a dist/install.sh dist/checksums.sha256 dist/patches dist/assets dist/bin build/linux/
+          makeself --gzip build/linux zniw-adventure-fr-linux.run "Zniw Adventure - Patch français" ./install.sh
+
+      - name: upload release files
+        if: github.event_name == 'release'
+        shell: bash
+        run: gh release upload ${{ github.event.release.tag_name }} zniw-adventure-fr-linux.run --clobber
+        env:
+          GITHUB_TOKEN: ${{ github.TOKEN }}
