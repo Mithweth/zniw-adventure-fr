@@ -58,7 +58,7 @@ case "$SOURCE_CHECKSUM" in
         ;;
 esac
 info "apply patch on AGS binary"
-"$ROOT_DIR"/bin/xdelta3 -d -s "$DATA_DIR/original.bin" "$ROOT_DIR/patches/CTGAME.$PATCH_VERSION.xdelta" "$DATA_DIR/$AGS_FILE_PREFIX.ags.new"
+"$ROOT_DIR"/bin/xdelta3 -d -s "$DATA_DIR/original.bin" "$ROOT_DIR/patches/CTGAME.$PATCH_VERSION-linux.xdelta" "$DATA_DIR/$AGS_FILE_PREFIX.ags.new"
 
 info "check sha256 sum"
 

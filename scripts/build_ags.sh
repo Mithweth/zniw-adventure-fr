@@ -229,7 +229,11 @@ if "$BACKUP"; then
 fi
 rm -f "$OUTPUT_FILE"
 info "repacking ags file"
-agspack "$AGS_FILE_OUT" "$OUTPUT_FILE"
+AGSPACK_ARGS=()
+if [ "${OUTPUT_FILE##*.}" == "exe" ]; then
+	AGSPACK_ARGS+=("-e")
+fi
+agspack ${AGSPACK_ARGS[@]} "$AGS_FILE_OUT" "$OUTPUT_FILE"
 info "file '$(basename "$OUTPUT_FILE")' successfully generated."
 if [ "$CLEANUP" == "1" ]; then
 	rm -rf "$EXTRACT_AGS_DIR" "$EXTRACT_AGS_DIR" "$AGS_FILE_OUT" "$ROOT_DIR/acsprset_out"

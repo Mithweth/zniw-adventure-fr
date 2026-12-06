@@ -1,41 +1,65 @@
 # zniw-adventure-fr
 
-Ensemble de scripts permettant de traduire en français le jeu [Zniw Adventure](https://zidandzniw.pl/).
+Traduction française du jeu [Zniw Adventure](https://zidandzniw.pl/).
 
-Ce projet permet de modifier les ressources du jeu original (sprites, polices, arrière-plans, dialogues et vidéos) afin d'obtenir une version française.
+Ce projet permet de traduire les ressources du jeu original (textes, sprites, polices, arrière-plans, dialogues et vidéos) afin de jouer intégralement en français.
+
+La traduction est compatible avec les versions **Steam et GOG**, sous **Windows et GNU/Linux**.
 
 ## Pré-requis
 
-Une version officielle de **Zniw Adventure** est nécessaire dans tous les cas.
+Une version officielle de **Zniw Adventure** (Steam ou GOG) est nécessaire.
 
-La traduction a été testée avec la version Steam du jeu. Elle devrait également fonctionner avec les autres éditions, mais celles-ci n'ont pas été vérifiées.
-
-Deux méthodes d'installation sont possibles :
-
-- **Installation avec Docker (recommandée)** : Docker et un terminal Linux.
-- **Installation native** : GNU/Linux, Python 3, FFmpeg, agsutils et les autres dépendances utilisées par les scripts.
+Les installateurs incluent les outils nécessaires à l'application du patch. Aucune dépendance supplémentaire n'est requise.
 
 ## TL;DR
 
-Pour appliquer la traduction avec Docker, exécutez la commande suivante en remplaçant `/chemin/vers/Zniw Adventure` par le chemin du répertoire d'installation du jeu :
+Téléchargez l'installateur correspondant à votre système depuis la page des [releases GitHub](https://github.com/Mithweth/zniw-adventure-fr/releases).
+
+### Windows
+
+1. Téléchargez `zniw-adventure-fr-windows-X.Y.Z.exe`.
+2. Exécutez l'installateur.
+3. Sélectionnez le répertoire d'installation de Zniw Adventure.
+4. Suivez les instructions.
+
+### GNU/Linux
+
+Téléchargez `zniw-adventure-fr-linux-X.Y.Z.run`, puis exécutez :
 
 ```bash
-docker run --rm \
-    -u "$(id -u):$(id -g)" \
-    -v "/chemin/vers/Zniw Adventure:/input:ro" \
-    -v "$PWD:/work" \
-    ghcr.io/mithweth/zniw-adventure-fr:latest
+chmod +x zniw-adventure-fr-linux-*.run
+./zniw-adventure-fr-linux-*.run "/chemin/vers/Zniw Adventure"
 ```
 
-Le jeu traduit sera disponible dans le répertoire `$PWD/output`.
+Remplacez le chemin par celui du répertoire d'installation du jeu.
 
-L'installation originale est conservée : le patch est appliqué à une copie du jeu.
+Les deux installateurs détectent automatiquement l'édition Steam ou GOG et conservent une sauvegarde des fichiers originaux (`.bak`).
 
 ## Pour aller plus loin
 
 La traduction a été réalisée à l'aide d'outils existants, notamment [agsutils](https://github.com/rofl0r/agsutils), ainsi que de plusieurs scripts développés spécifiquement pour ce projet.
 
 Le dépôt contient à la fois les ressources nécessaires à l'application du patch et les outils permettant de modifier ou de régénérer certaines traductions graphiques et textuelles.
+
+### Installation avec Docker
+
+Docker constitue une méthode alternative permettant de générer une copie traduite du jeu, sans modifier l'installation originale.
+
+Depuis un terminal Linux :
+
+```bash
+docker run --rm \
+    -u "$(id -u):$(id -g)" \
+    -v "/chemin/vers/Zniw Adventure:/input:ro" \
+    -v "$PWD:/work" \
+    ghcr.io/mithweth/zniw-adventure-fr:1.0.0
+```
+
+Remplacez le chemin par celui du jeu et `1.0.0` par la version souhaitée.
+
+Le jeu traduit sera disponible dans le répertoire `$PWD/output`.
+
 
 ### Scripts additionnels
 
@@ -49,7 +73,7 @@ Les scripts présents dans `scripts/` remplissent différentes fonctions. Certai
 
 - **`fix_ags35_tra.py`** : le format TRA généré par AGS Translation Editor n'est pas directement compatible avec la version d'AGS utilisée par Zniw Adventure. Ce script corrige le fichier TRA afin qu'il soit accepté par le moteur du jeu.
 
-- **`patch_bg.py`** : extrait et réinjecte les images d'arrière-plan des scènes AGS. Après extraction du fichier AGS avec `agstract` (fourni par `agsutils`), on obtient des fichiers CRM contenant les ressources des différentes scènes. Ce script permet notamment de modifier les arrière-plans pour traduire les éléments visuels qui y figurent.
+- **`patch_crm_background.py`** : extrait et réinjecte les images d'arrière-plan des scènes AGS. Après extraction du fichier AGS avec `agstract` (fourni par `agsutils`), on obtient des fichiers CRM contenant les ressources des différentes scènes. Ce script permet notamment de modifier les arrière-plans pour traduire les éléments visuels qui y figurent.
 
 - **`patch_videos.sh`** : décompose les vidéos en images, remplace les images concernées par leurs versions modifiées, puis reconstitue les vidéos.
 
