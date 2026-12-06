@@ -110,7 +110,7 @@ Il effectue les opérations suivantes, dans l'ordre :
 
 ## Compatibilité
 
-La traduction a été développée et testée avec la version Steam de Zniw Adventure.
+La traduction a été développée avec la version Steam de Zniw Adventure puis a été testé avec la version GOG.
 
 Les autres distributions du jeu n'ont pas encore été testées. Si vous rencontrez un problème de compatibilité, vous pouvez le signaler en ouvrant une [issue GitHub](https://github.com/Mithweth/zniw-adventure-fr/issues).
 
